@@ -60,8 +60,12 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+    PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA')
+        ? (str_starts_with(env('MYSQL_ATTR_SSL_CA'), '/')
+            ? env('MYSQL_ATTR_SSL_CA')
+            : base_path(env('MYSQL_ATTR_SSL_CA')))
+        : null,
+]) : [],
         ],
 
         'mariadb' => [
@@ -178,7 +182,5 @@ return [
             'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
             'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
         ],
-
     ],
-
 ];
